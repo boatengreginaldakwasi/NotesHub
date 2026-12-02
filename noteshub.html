@@ -71,17 +71,17 @@ const go=h=>location.hash=h;
 const noteCard=(n,btn=true)=>`<div class="card note"><div class="cov" style="${n.cover?`background-image:url(${n.cover})`:''}">${n.cover?'':esc(n.title)}</div><b>${esc(n.title)}</b><div class="price">${money(n.price)}</div>${btn?`<button class="btn gold sm" onclick="buy('${n.id}')">Buy Now</button>`:''}</div>`;
 async function notes(pub=true){const a=list(await db.get('notes'));return pub?a.filter(n=>n.status!=='draft'):a}
 /* ---------- LAYOUTS ---------- */
-function topbar(){return `<div class="top"><h2>🎓 NotesHub</h2><nav><a href="#/">Home</a><a href="#/browse">Notes</a>${me?`<a class="btn sm gold" href="#/${me.admin?'a':'s'}/dash">Dashboard</a>`:`<a class="btn sm out" href="#/auth">Login</a><a class="btn sm gold" href="#/auth">Register</a>`}</nav></div>`}
+function topbar(){return `<div class="top"><h2>NotesHub</h2><nav><a href="#/">Home</a><a href="#/browse">Notes</a>${me?`<a class="btn sm gold" href="#/${me.admin?'a':'s'}/dash">Dashboard</a>`:`<a class="btn sm out" href="#/auth">Login</a><a class="btn sm gold" href="#/auth">Register</a>`}</nav></div>`}
 function shell(kind,page,html){
  const S=[['dash','Dashboard'],['browse','Browse Notes'],['purchases','My Purchases'],['downloads','My Downloads'],['profile','Profile']];
  const A=[['dash','Dashboard'],['upload','Upload Notes'],['manage','Manage Notes'],['prices','Set Prices'],['students','Students'],['sales','Sales'],['settings','Settings']];
  const m=kind==='s'?S:A;
- app.innerHTML=`<div class="layout"><aside class="side"><h2>🎓 NotesHub${kind==='a'?'<br><small>Admin Portal</small>':''}</h2>${m.map(([k,l])=>`<a class="${k===page?'on':''}" href="#/${kind}/${k}">${l}</a>`).join('')}<a onclick="logout()">Logout</a></aside><main class="main">${html}</main></div>`}
+ app.innerHTML=`<div class="layout"><aside class="side"><h2>NotesHub${kind==='a'?'<br><small>Admin Portal</small>':''}</h2>${m.map(([k,l])=>`<a class="${k===page?'on':''}" href="#/${kind}/${k}">${l}</a>`).join('')}<a onclick="logout()">Logout</a></aside><main class="main">${html}</main></div>`}
 function logout(){setMe(null);go('#/')}
 /* ---------- PAGES ---------- */
 async function landing(){
  app.innerHTML=topbar()+`<section class="hero"><h1>Get Your Study Notes <span>Instantly!</span></h1><p>Buy and download quality academic notes with ease.</p><a class="btn gold" href="#/browse">Browse Notes →</a></section>
- <div class="perks"><span>⚡ Instant Download</span><span>🔒 Secure Payment</span><span>🕑 24/7 Support</span></div>
+ <div class="perks"><span>Instant Download</span><span>Secure Payment</span><span>24/7 Support</span></div>
  <div class="wrap"><h2 style="margin-bottom:12px">Featured Notes</h2><div class="grid" id="feat"><p>Loading...</p></div></div>`+footer();
  try{const n=(await notes()).slice(0,3);$('#feat').innerHTML=n.map(x=>noteCard(x)).join('')||'<p>No notes yet.</p>'}
  catch(e){$('#feat').innerHTML=`<p style="color:var(--bad)">Could not load notes: ${esc(e.message)}</p>`}}
@@ -116,7 +116,7 @@ function auth(){
 async function myPurchases(){return list(await db.get('purchases')).filter(p=>p.uid===me.uid).sort((a,b)=>b.date-a.date)}
 async function sDash(){
  const p=await myPurchases(),tot=p.reduce((s,x)=>s+x.amount,0);
- shell('s','dash',`<h2>Dashboard</h2><p>Welcome back, ${esc(me.name)}!</p><div class="stats"><div class="card stat"><small>Purchased</small><b>${p.length}</b></div><div class="card stat"><small>Downloads</small><b>${p.length}</b></div><div class="card stat"><small>Total Spent</small><b>${money(tot)}</b></div></div><h3>Recent Activity</h3><div class="card">${p.slice(0,5).map(x=>`<p style="padding:6px 0">📄 <b>${esc(x.title)}</b> — ${new Date(x.date).toLocaleDateString()} <span style="float:right">${money(x.amount)}</span></p>`).join('')||'No purchases yet.'}</div><p style="margin-top:16px"><a class="btn gold" href="#/s/browse">Browse Notes</a></p>`)}
+ shell('s','dash',`<h2>Dashboard</h2><p>Welcome back, ${esc(me.name)}!</p><div class="stats"><div class="card stat"><small>Purchased</small><b>${p.length}</b></div><div class="card stat"><small>Downloads</small><b>${p.length}</b></div><div class="card stat"><small>Total Spent</small><b>${money(tot)}</b></div></div><h3>Recent Activity</h3><div class="card">${p.slice(0,5).map(x=>`<p style="padding:6px 0"> <b>${esc(x.title)}</b> — ${new Date(x.date).toLocaleDateString()} <span style="float:right">${money(x.amount)}</span></p>`).join('')||'No purchases yet.'}</div><p style="margin-top:16px"><a class="btn gold" href="#/s/browse">Browse Notes</a></p>`)}
 async function sPurch(page){
  const p=await myPurchases();
  shell('s',page,`<h2>${page==='downloads'?'My Downloads':'My Purchases'}</h2><br><table><tr><th>Note</th><th>Amount</th><th>Date</th><th></th></tr>${p.map(x=>`<tr><td>${esc(x.title)}</td><td>${money(x.amount)}</td><td>${new Date(x.date).toLocaleDateString()}</td><td><button class="btn sm" onclick="dl('${x.noteId}')">Download</button></td></tr>`).join('')||'<tr><td colspan=4>Nothing yet.</td></tr>'}</table>`)}
